@@ -6,7 +6,8 @@ type WooKredencijali = {
 
 async function wooFetch(
   { siteUrl, consumerKey, consumerSecret }: WooKredencijali,
-  putanja: string
+  putanja: string,
+  opcije: { method?: string; body?: unknown } = {}
 ) {
   const url = new URL(
     `${siteUrl.replace(/\/$/, "")}/wp-json/wc/v3/${putanja}`
@@ -15,7 +16,12 @@ async function wooFetch(
   url.searchParams.set("consumer_secret", consumerSecret);
 
   const res = await fetch(url.toString(), {
-    headers: { Accept: "application/json" },
+    method: opcije.method ?? "GET",
+    headers: {
+      Accept: "application/json",
+      ...(opcije.body ? { "Content-Type": "application/json" } : {}),
+    },
+    body: opcije.body ? JSON.stringify(opcije.body) : undefined,
     cache: "no-store",
   });
 
@@ -37,4 +43,15 @@ export async function wooDohvatiNarudzbe(kred: WooKredencijali, perPage = 20) {
 
 export async function wooDohvatiKupce(kred: WooKredencijali, perPage = 20) {
   return wooFetch(kred, `customers?per_page=${perPage}`);
+}
+
+export async function wooAzurirajCijenu(
+  kred: WooKredencijali,
+  productId: number,
+  regularPrice: number
+) {
+  return wooFetch(kred, `products/${productId}`, {
+    method: "PUT",
+    body: { regular_price: String(regularPrice) },
+  });
 }

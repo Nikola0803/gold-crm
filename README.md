@@ -34,8 +34,9 @@ turso db tokens create zlatarnica-crm    # → TURSO_AUTH_TOKEN
 
 Besplatno na [goldprice.dev](https://goldprice.dev) — radi i bez ključa,
 ili se registruj za ključ (1000 poziva/mjesečno besplatno) i stavi ga u
-`GOLDPRICE_API_KEY`. Vercel Cron (`vercel.json`) osvježava cijenu svaki sat
-u `cijena_zlata_povijest` tablicu — dashboard čita iz baze, ne zove API
+`GOLDPRICE_API_KEY`. Vercel Cron (`vercel.json`) osvježava cijenu jednom
+dnevno (Hobby plan dozvoljava samo dnevne cron jobove) u
+`cijena_zlata_povijest` tablicu — dashboard čita iz baze, ne zove API
 uživo.
 
 ### 3. WordPress plugin
@@ -61,9 +62,9 @@ Vercel Cron će automatski pokupiti `vercel.json`.
 | Početna (dashboard) | Radi — prodaja, cijena zlata, sirovine na stanju |
 | Materijali | Radi — sirovine/kamenje/potrošni materijal, status "u dolasku" |
 | Računovodstvo | Radi — izvoz u istom formatu kao originalna tablica |
-| Proizvodi | Skica — treba Woo REST sync |
-| Radni nalozi | Skica — treba forma i logiku umanjenja zaliha |
-| Kupci | Skica — treba webhook punjenje |
+| Proizvodi | Radi — uvoz i cijene se šalju nazad preko WooCommerce REST API-ja |
+| Radni nalozi | Radi — auto-generisanje iz narudžbi kad materijal nedostaje |
+| Kupci | Radi — puni se iz WC REST API uvoza i webhooka |
 | Newsletter | Skica — treba Brevo integracija |
 | Affiliate | Skica — treba forma partnera i obračun provizije |
 

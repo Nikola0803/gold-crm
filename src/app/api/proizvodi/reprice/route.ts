@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { gotoviProizvodi } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
-import { getPostavka } from "@/lib/settings";
+import { getSvePostavke } from "@/lib/settings";
+import { wooAzurirajCijenu } from "@/lib/woocommerce";
 
 export const dynamic = "force-dynamic";
 
@@ -24,38 +25,26 @@ export async function POST(req: NextRequest) {
   }
 
   if (posaljiUWoo && proizvod.wooProductId) {
-    const wpUrl = await getPostavka("WP_SITE_URL");
-    const apiKey = await getPostavka("WP_CRM_API_KEY");
+    const p = await getSvePostavke();
+    const siteUrl = p.WC_SITE_URL || p.WP_SITE_URL;
 
-    if (!wpUrl || !apiKey) {
+    if (!siteUrl || !p.WOOCOMMERCE_CONSUMER_KEY || !p.WOOCOMMERCE_CONSUMER_SECRET) {
       return NextResponse.json(
-        { ok: true, proizvod, wooSync: "preskočeno — WP_SITE_URL nije podešen" },
+        { ok: true, proizvod, wooSync: "preskočeno — WooCommerce ključevi nisu podešeni" },
         { status: 200 }
       );
     }
 
     try {
-      const wooRes = await fetch(
-        `${wpUrl.replace(/\/$/, "")}/wp-json/jewelry-crm/v1/update-price`,
+      await wooAzurirajCijenu(
         {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${apiKey}`,
-          },
-          body: JSON.stringify({
-            product_id: proizvod.wooProductId,
-            price: cijena,
-          }),
-        }
+          siteUrl,
+          consumerKey: p.WOOCOMMERCE_CONSUMER_KEY,
+          consumerSecret: p.WOOCOMMERCE_CONSUMER_SECRET,
+        },
+        proizvod.wooProductId,
+        cijena
       );
-
-      if (!wooRes.ok) {
-        return NextResponse.json(
-          { ok: true, proizvod, wooSync: `greška (${wooRes.status})` },
-          { status: 200 }
-        );
-      }
 
       await db
         .update(gotoviProizvodi)
@@ -63,9 +52,13 @@ export async function POST(req: NextRequest) {
         .where(eq(gotoviProizvodi.id, id));
 
       return NextResponse.json({ ok: true, proizvod, wooSync: "poslano" });
-    } catch {
+    } catch (e) {
       return NextResponse.json(
-        { ok: true, proizvod, wooSync: "greška u povezivanju" },
+        {
+          ok: true,
+          proizvod,
+          wooSync: `greška — ${e instanceof Error ? e.message : "nepoznata greška"}`,
+        },
         { status: 200 }
       );
     }
