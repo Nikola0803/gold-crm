@@ -34,8 +34,9 @@ turso db tokens create zlatarnica-crm    # → TURSO_AUTH_TOKEN
 
 Besplatno na [goldprice.dev](https://goldprice.dev) — radi i bez ključa,
 ili se registruj za ključ (1000 poziva/mjesečno besplatno) i stavi ga u
-`GOLDPRICE_API_KEY`. Vercel Cron (`vercel.json`) osvježava cijenu svaki sat
-u `cijena_zlata_povijest` tablicu — dashboard čita iz baze, ne zove API
+`GOLDPRICE_API_KEY`. Vercel Cron (`vercel.json`) osvježava cijenu jednom
+dnevno (Hobby plan dozvoljava samo dnevne cron jobove) u
+`cijena_zlata_povijest` tablicu — dashboard čita iz baze, ne zove API
 uživo.
 
 ### 3. WordPress plugin
