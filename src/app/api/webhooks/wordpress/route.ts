@@ -92,7 +92,9 @@ export async function POST(req: NextRequest) {
     }
 
     case "product_updated": {
-      // Reserved: hook up once /proizvodi does live Woo sync.
+      // Product data itself is pulled via the WooCommerce REST API import
+      // (/api/woocommerce/uvoz); this event only needs to exist so the
+      // plugin's webhook dispatch doesn't 400 on it.
       break;
     }
 

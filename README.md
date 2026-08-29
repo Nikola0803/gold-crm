@@ -61,9 +61,9 @@ Vercel Cron će automatski pokupiti `vercel.json`.
 | Početna (dashboard) | Radi — prodaja, cijena zlata, sirovine na stanju |
 | Materijali | Radi — sirovine/kamenje/potrošni materijal, status "u dolasku" |
 | Računovodstvo | Radi — izvoz u istom formatu kao originalna tablica |
-| Proizvodi | Skica — treba Woo REST sync |
-| Radni nalozi | Skica — treba forma i logiku umanjenja zaliha |
-| Kupci | Skica — treba webhook punjenje |
+| Proizvodi | Radi — uvoz i cijene se šalju nazad preko WooCommerce REST API-ja |
+| Radni nalozi | Radi — auto-generisanje iz narudžbi kad materijal nedostaje |
+| Kupci | Radi — puni se iz WC REST API uvoza i webhooka |
 | Newsletter | Skica — treba Brevo integracija |
 | Affiliate | Skica — treba forma partnera i obračun provizije |
 
